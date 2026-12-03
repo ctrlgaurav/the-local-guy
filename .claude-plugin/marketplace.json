@@ -1,0 +1,12 @@
+{
+  "name": "the-local-guy",
+  "owner": { "name": "ctrlgaurav" },
+  "description": "The Local Guy: local AI models for Claude via Ollama and Unsloth.",
+  "plugins": [
+    {
+      "name": "the-local-guy",
+      "source": "./",
+      "description": "Let Claude use local AI models through Ollama, including Unsloth GGUF models."
+    }
+  ]
+}

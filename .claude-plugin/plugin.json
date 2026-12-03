@@ -1,0 +1,8 @@
+{
+  "name": "the-local-guy",
+  "version": "0.1.0",
+  "description": "Let Claude use local AI models through Ollama, including Unsloth GGUF models.",
+  "author": { "name": "ctrlgaurav" },
+  "repository": "https://github.com/ctrlgaurav/the-local-guy",
+  "keywords": ["ollama", "unsloth", "local", "llm", "gguf"]
+}
