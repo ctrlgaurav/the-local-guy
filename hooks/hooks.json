@@ -1,0 +1,14 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "case \"$ANTHROPIC_BASE_URL\" in *localhost*|*127.0.0.1*) cat \"${CLAUDE_PLUGIN_ROOT}/guidelines.md\";; esac"
+          }
+        ]
+      }
+    ]
+  }
+}

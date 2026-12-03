@@ -8,6 +8,7 @@ import urllib.request
 OLLAMA = os.environ.get("OLLAMA_HOST", "http://localhost:11434").rstrip("/")
 if not OLLAMA.startswith("http"):
     OLLAMA = "http://" + OLLAMA  # OLLAMA_HOST is often set as bare host:port
+GUIDELINES = open(os.path.join(os.path.dirname(__file__), "..", "guidelines.md"), encoding="utf-8").read()
 
 TOOLS = [
     {
@@ -26,7 +27,7 @@ TOOLS = [
             "properties": {
                 "prompt": {"type": "string", "description": "The full prompt; the model sees nothing else."},
                 "model": {"type": "string", "description": "Ollama model name. Defaults to $LOCAL_GUY_MODEL or the first local model."},
-                "system": {"type": "string", "description": "Optional system prompt."},
+                "system": {"type": "string", "description": "Optional extra system prompt, added after the built-in coding guidelines."},
                 "temperature": {"type": "number"},
             },
             "required": ["prompt"],
@@ -66,7 +67,8 @@ def call_tool(name, args):
         model = args.get("model") or os.environ.get("LOCAL_GUY_MODEL") or next((n for n in local_model_names() if "embed" not in n), None)
         if not model:
             raise ValueError("No local model installed. Pull one with local_pull.")
-        messages = ([{"role": "system", "content": args["system"]}] if args.get("system") else [])
+        system = "\n\n".join(filter(None, [GUIDELINES, args.get("system")]))
+        messages = [{"role": "system", "content": system}]
         messages.append({"role": "user", "content": args["prompt"]})
         body = {"model": model, "messages": messages, "stream": False, "think": False}
         if "temperature" in args:
