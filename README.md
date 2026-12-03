@@ -1,19 +1,21 @@
 # The Local Guy
 
-A Claude Code plugin that lets Claude use local AI models through [Ollama](https://ollama.com), including [Unsloth](https://unsloth.ai) GGUF models and your own Unsloth fine-tunes.
+A Claude Code plugin that lets Claude use local AI models through [Ollama](https://ollama.com), and [Unsloth Studio](https://unsloth.ai) (run, fine-tune and export models).
 
 ## What you get
 
 | Piece | What it does |
 |---|---|
 | MCP server `local-guy` | Tools `local_models`, `local_ask`, `local_pull`. Pure Python stdlib, no installs. |
+| MCP server `unsloth-studio` | Connects to Unsloth Studio's own MCP server: load and chat with models, fine-tune, export, jobs. |
 | Skill `local-guy` | Tells Claude when to hand work to the local model and how to check it. |
-| `/the-local-guy:setup` | Checks Ollama, pulls a model, explains helper vs fully-local mode. |
-| `/the-local-guy:unsloth` | Gets an Unsloth model into Ollama (from Hugging Face or your own fine-tune). |
+| `/the-local-guy:setup` | Checks Ollama and Unsloth Studio, pulls a model, explains the modes. |
+| `/the-local-guy:unsloth` | Runs, fine-tunes and exports with Unsloth Studio, and moves Unsloth models into Ollama. |
 
 ## Requirements
 
-- Ollama running (`ollama serve`, default `http://localhost:11434`)
+- Ollama running (`ollama serve`, default `http://localhost:11434`), and/or
+- Unsloth Studio running (`unsloth studio`, default `http://127.0.0.1:8888`) with an API key from Studio's Settings > API
 - Python 3.8+ on `PATH` as `python` (on macOS/Linux without a `python` command, change it to `python3` in `.mcp.json`)
 
 ## Install
@@ -31,8 +33,11 @@ Or for development: `claude --plugin-dir /path/to/the-local-guy`.
 
 - `OLLAMA_HOST`: Ollama URL, default `http://localhost:11434`
 - `LOCAL_GUY_MODEL`: default model for `local_ask`, otherwise the first local (non-cloud) model
+- `UNSLOTH_API_KEY`: Unsloth Studio API key (`sk-unsloth-...`); without it the `unsloth-studio` server is refused
+- `UNSLOTH_URL`: Studio address, default `http://127.0.0.1:8888`
+- `MCP_TOOL_TIMEOUT=300000`: recommended for long training and export jobs
 
-## Two ways to go local
+## Ways to go local
 
 **Helper mode (this plugin):** Claude stays in charge and sends cheap or private sub-tasks to your local model.
 
@@ -40,6 +45,7 @@ Or for development: `claude --plugin-dir /path/to/the-local-guy`.
 
 ```
 ollama launch claude --model qwen2.5-coder:7b
+unsloth start claude --model unsloth/Qwen3-Coder-30B-A3B-Instruct-GGUF
 ```
 
 ## Unsloth models
@@ -48,4 +54,10 @@ ollama launch claude --model qwen2.5-coder:7b
 ollama pull hf.co/unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M
 ```
 
-Own fine-tune: export with `model.save_pretrained_gguf("out", tokenizer, quantization_method="q4_k_m")`, then `ollama create my-model -f out/Modelfile`.
+Own fine-tune with the Unsloth CLI, then into Ollama:
+
+```
+unsloth train --model unsloth/Qwen3-4B-Instruct-2507 --dataset <hf-dataset> --output-dir out
+unsloth export out/<checkpoint> gguf-out -f gguf -q q4_k_m
+ollama create my-model -f gguf-out/Modelfile   # no Modelfile? write one: FROM ./<file>.gguf
+```

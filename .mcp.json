@@ -3,6 +3,11 @@
     "local-guy": {
       "command": "python",
       "args": ["${CLAUDE_PLUGIN_ROOT}/server/local_guy.py"]
+    },
+    "unsloth-studio": {
+      "type": "http",
+      "url": "${UNSLOTH_URL:-http://127.0.0.1:8888}/mcp/",
+      "headers": { "Authorization": "Bearer ${UNSLOTH_API_KEY:-}" }
     }
   }
 }
