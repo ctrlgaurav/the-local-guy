@@ -88,7 +88,7 @@ def handle(msg):
         result = {
             "protocolVersion": msg.get("params", {}).get("protocolVersion", "2025-06-18"),
             "capabilities": {"tools": {}},
-            "serverInfo": {"name": "the-local-guy", "version": "0.1.0"},
+            "serverInfo": {"name": "the-local-guy", "version": "0.2.0"},
         }
     elif method == "tools/list":
         result = {"tools": TOOLS}
