@@ -9,6 +9,7 @@ A Claude Code plugin that lets Claude use local AI models through [Ollama](https
 | MCP server `local-guy` | Tools `local_models`, `local_ask`, `local_pull`. Pure Python stdlib, no installs. |
 | MCP server `unsloth-studio` | Connects to Unsloth Studio's own MCP server: load and chat with models, fine-tune, export, jobs. |
 | [guidelines.md](guidelines.md) | Four coding principles (think first, simplicity, surgical changes, goal-driven) every local model follows: the system prompt of `local_ask`, the `system` argument Claude passes to Studio's `chat`, and a SessionStart hook in fully-local sessions (`ANTHROPIC_BASE_URL` on localhost/127.0.0.1). Edit the file to change them. |
+| Local AI dashboard (`/local-ai`) | Pane beside the chat: installed engines (Ollama, Unsloth Studio, llama.cpp, vLLM), installed models, GPU/RAM use, each loaded model's GPU / RAM / disk-only split and context. Reload a model with your own GPU layers, MoE expert layers in RAM (`--n-cpu-moe`, Studio), context length and mmap/mlock. Unload all models, and kill leftover engine processes that still hold memory (after you confirm). Backed by [server/dashboard.py](server/dashboard.py). |
 | Skill `local-guy` | Tells Claude when to hand work to the local model and how to check it. |
 | `/the-local-guy:setup` | Checks Ollama and Unsloth Studio, pulls a model, explains the modes. |
 | `/the-local-guy:unsloth` | Runs, fine-tunes and exports with Unsloth Studio, and moves Unsloth models into Ollama. |
