@@ -13,6 +13,8 @@ const form = atom({ plugin: 'the-local-guy', key: 'form' } as const, {
   model: '', gpuLayers: '', cpuMoe: '', ctx: '', loadMode: '',
 } as Form)
 
+const cacheText = (r: any) =>
+  r?.error ? `Cached RAM not freed: ${r.error}.` : r?.skipped ? '' : `Freed ${gb(r?.freed_mb ?? 0)} of cached RAM.`
 const gb = (mb: number | null | undefined) => (mb == null ? '?' : `${(mb / 1024).toFixed(1)} GB`)
 
 // Runs server/dashboard.py, which does the engine calls; answers its parsed JSON.
@@ -120,6 +122,9 @@ export const register: Register = on => {
             <Progress label="RAM" value={s.memory.ram.used_mb} max={s.memory.ram.total_mb}
               valueText={`${gb(s.memory.ram.used_mb)} / ${gb(s.memory.ram.total_mb)}`} />
           )}
+          {s.memory.ram?.cache_mb != null && (
+            <Text dimColor size="footnote">Plus {gb(s.memory.ram.cache_mb)} of cached files (standby), e.g. model weights already read.</Text>
+          )}
         </Box>
 
         <Box flexDirection="column">
@@ -185,6 +190,8 @@ export const register: Register = on => {
           <Button key="unload-all" label="Unload all models" variant="secondary"
             onPress={() => act($, 'Unloading all models…', ['unload-all'],
               r => `Unloaded ${r.unloaded.length}${r.errors.length ? `; failed: ${r.errors.join('; ')}` : ''}.`)} />
+          <Button key="free-cache" label="Free cached RAM (asks for admin)" variant="secondary"
+            onPress={() => act($, 'Freeing cached RAM… approve the Windows prompt', ['free-cache'], cacheText)} />
           {s.leftovers.length === 0 && <Text dimColor>No leftover engine processes.</Text>}
           {s.leftovers.map(p => (
             <Text dimColor size="footnote">{p.name} · pid {String(p.pid)}{p.rss_mb != null ? ` · ${gb(p.rss_mb)} RAM` : ''}</Text>
@@ -195,13 +202,13 @@ export const register: Register = on => {
           )}
           {sure && (
             <Box flexDirection="column" gap={1}>
-              <Text color="red">This force-kills the processes above. Any model they serve stops; unsaved work in them is lost.</Text>
+              <Text color="red">This unloads every model, force-kills the processes above (engine servers included: restart them to use them again), then frees cached RAM after a Windows admin prompt.</Text>
               <Box flexDirection="row" gap={1}>
                 <Button key="kill-yes" label="Kill them" variant="primary"
                   onPress={async () => {
                     await update($, confirmKill, () => false)
                     await act($, 'Killing leftovers…', ['kill', JSON.stringify(s.leftovers.map(p => p.pid))],
-                      r => `Killed ${r.killed.length}${r.refused.length ? `; skipped ${r.refused.length} no longer listed` : ''}.`)
+                      r => `Killed ${r.killed.length}${r.refused.length ? `; skipped ${r.refused.length} no longer listed` : ''}. ${cacheText(r.cache)}`)
                   }} />
                 <Button key="kill-no" label="Cancel" role="dismiss" onPress={() => update($, confirmKill, () => false)} />
               </Box>

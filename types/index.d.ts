@@ -6,7 +6,7 @@ export type Status = {
   engines: Engine[]
   models: Model[]
   loaded: Loaded[]
-  memory: { gpu: { name: string; used_mb: number; total_mb: number }[]; ram: { used_mb: number; total_mb: number } | null }
+  memory: { gpu: { name: string; used_mb: number; total_mb: number }[]; ram: { used_mb: number; total_mb: number; cache_mb?: number | null } | null }
   leftovers: Proc[]
   notes: string[]
   error?: string

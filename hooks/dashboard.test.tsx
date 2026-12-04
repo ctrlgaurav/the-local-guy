@@ -46,7 +46,7 @@ test('pane shows engines, placement, and kills leftovers only after confirming',
   const calls: string[][] = []
   on('process.run', (_, e) => {
     calls.push([...e.argv.slice(2)])
-    const out = e.argv[2] === 'kill' ? { killed: ['48812'], refused: [] } : STATUS
+    const out = e.argv[2] === 'kill' ? { killed: ['48812'], refused: [], cache: { ok: true, freed_mb: 10240 } } : STATUS
     return { value: { exitCode: 0, stdout: JSON.stringify(out), stderr: '', isStdoutTruncated: false, isStderrTruncated: false } }
   })
   on('command.register', () => ({ value: { command: 'local-ai' } }))
@@ -70,6 +70,6 @@ test('pane shows engines, placement, and kills leftovers only after confirming',
   expect(calls.some(c => c[0] === 'kill')).toBe(false)
   await ui.press({ key: 'kill-yes' })
   expect(calls.find(c => c[0] === 'kill')).toEqual(['kill', '[48812]'])
-  expect((await ui.find({ type: 'Text', text: /Killed 1/ }))?.text).toBe('Killed 1.')
+  expect((await ui.find({ type: 'Text', text: /Killed 1/ }))?.text).toBe('Killed 1. Freed 10.0 GB of cached RAM.')
   await ui.unmount()
 })
