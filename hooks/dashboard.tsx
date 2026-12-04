@@ -47,12 +47,19 @@ async function act($: EngineInterface, label: string, args: string[], done: (r: 
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
     await $.command.register({ name: 'local-ai', description: 'Open the Local AI dashboard (engines, models, memory)' })
-    void $.ui.open({ id: PANE, title: TITLE })
+    // In the desktop app no surface is attached yet here; session.attach opens it then.
+    if ((await $.session.surfaces()).length) void $.ui.open({ id: PANE, title: TITLE })
     void refresh($)
     $.clock.every(30_000, () => {
       void read($, busy).then(b => (b ? undefined : refresh($)))
     })
     return next(e)
+  })
+
+  on('session.attach', async ($, e, next) => {
+    const joined = await next(e)
+    void $.ui.open({ id: PANE, title: TITLE })
+    return joined
   })
 
   on('command.run', { command: 'local-ai' }, async $ => {

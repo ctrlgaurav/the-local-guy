@@ -19,17 +19,37 @@ const STATUS = {
   notes: [],
 }
 
+test('the pane opens when the desktop app attaches after session start', async ($, on) => {
+  const opened: string[] = []
+  on('process.run', () => ({ value: { exitCode: 0, stdout: JSON.stringify(STATUS), stderr: '', isStdoutTruncated: false, isStderrTruncated: false } }))
+  on('command.register', () => ({ value: { command: 'local-ai' } }))
+  on('ui.open', (_, e) => {
+    opened.push(e.id)
+    return { value: { isPlaced: true } }
+  })
+  on('session.surfaces', () => ({ value: [] }))
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+  on('clock.every', () => ({ value: undefined }))
+  on('session.attach', (_, e) => ({ clientId: e.clientId }))
+
+  await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
+  expect(opened).toEqual([])
+  await $.session.attach({ surface: 'desktop', clientId: 'desktop:default' })
+  expect(opened).toEqual(['local-ai'])
+})
+
 test('pane shows engines, placement, and kills leftovers only after confirming', async ($, on) => {
   const calls: string[][] = []
   on('process.run', (_, e) => {
     calls.push([...e.argv.slice(2)])
     const out = e.argv[2] === 'kill' ? { killed: ['48812'], refused: [] } : STATUS
-    return { value: { exitCode: 0, stdout: JSON.stringify(out), stderr: '' } }
+    return { value: { exitCode: 0, stdout: JSON.stringify(out), stderr: '', isStdoutTruncated: false, isStderrTruncated: false } }
   })
   on('command.register', () => ({ value: { command: 'local-ai' } }))
   on('ui.open', () => ({ value: { isPlaced: true } }))
+  on('session.surfaces', () => ({ value: ['desktop'] }))
   on('session.start', (_, e) => ({ cwd: e.cwd }))
-  on('clock.every', () => ({ value: { cancel: () => {} } }))
+  on('clock.every', () => ({ value: undefined }))
 
   await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
 
