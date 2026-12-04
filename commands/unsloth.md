@@ -1,6 +1,6 @@
 ---
 description: Use Unsloth Studio from Claude - run, fine-tune and export models, or get an Unsloth model into Ollama
-argument-hint: <what you want: a model to run, a fine-tune, an export>
+argument-hint: "<what you want - a model to run, a fine-tune, an export>"
 ---
 Help with Unsloth for: $ARGUMENTS
 
