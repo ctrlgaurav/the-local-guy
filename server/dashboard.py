@@ -227,6 +227,8 @@ def kill(targets):
         else:
             run(["taskkill", "/PID", t, "/T", "/F"] if WIN else ["kill", "-9", t])
             killed.append(t)
+    if killed:
+        unload_all()  # Ollama keeps listing a model whose runner was killed until it is unloaded
     return {"killed": killed, "refused": refused}
 
 
