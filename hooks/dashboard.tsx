@@ -86,9 +86,13 @@ export const register: Register = on => {
     const setForm = (patch: Partial<Form>) => update($, form, v => ({ ...v, ...patch }))
     const [engine, name] = f.model ? f.model.split(/\|(.*)/s) : ['', '']
     const isStudio = engine === 'unsloth'
-    const options = s.models.map(m => ({
-      value: `${m.engine}|${m.name}`,
-      label: `${m.engine === 'ollama' ? 'Ollama' : 'Unsloth'} · ${m.name}${m.file ? ` (${m.file})` : ''} · ${gb(m.size_mb)}`,
+    // One option per engine+model: a Studio repo can hold several GGUF files, and Select refuses repeated values.
+    const byModel = new Map<string, typeof s.models>()
+    for (const m of s.models) byModel.set(`${m.engine}|${m.name}`, [...(byModel.get(`${m.engine}|${m.name}`) ?? []), m])
+    const options = [...byModel].map(([value, ms]) => ({
+      value,
+      label: `${ms[0]!.engine === 'ollama' ? 'Ollama' : 'Unsloth'} · ${ms[0]!.name}` +
+        (ms.some(m => m.file) ? ` (${ms.map(m => m.file).join(', ')})` : '') + ` · ${gb(ms[0]!.size_mb)}`,
     }))
 
     const load = () => {

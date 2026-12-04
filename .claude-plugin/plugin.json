@@ -1,6 +1,6 @@
 {
   "name": "the-local-guy",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "Let Claude use local AI models through Ollama, including Unsloth GGUF models.",
   "author": {
     "name": "ctrlgaurav"

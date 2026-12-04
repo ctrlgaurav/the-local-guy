@@ -12,7 +12,11 @@ const STATUS = {
     { id: 'ollama', name: 'Ollama', installed: true, running: true, version: '0.40.0' },
     { id: 'vllm', name: 'vLLM', installed: false, running: false },
   ],
-  models: [{ engine: 'ollama', name: 'qwen3:4b', size_mb: 2382 }],
+  models: [
+    { engine: 'ollama', name: 'qwen3:4b', size_mb: 2382 },
+    { engine: 'unsloth', name: 'unsloth/Inkling-2-Mini-GGUF', file: 'a.gguf', size_mb: 384 },
+    { engine: 'unsloth', name: 'unsloth/Inkling-2-Mini-GGUF', file: 'b.gguf', size_mb: 11123 },
+  ],
   loaded: [{ engine: 'ollama', name: 'qwen3:4b', gpu_mb: 1649, ram_mb: 1713, ssd_mb: 0, ctx: 4096 }],
   memory: { gpu: [{ name: 'RTX', used_mb: 2710, total_mb: 8188 }], ram: { used_mb: 17277, total_mb: 32477 } },
   leftovers: [{ pid: 48812, name: 'llama-server.exe', cmd: 'llama-server', rss_mb: 2095 }],
