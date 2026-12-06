@@ -3,12 +3,12 @@
   "owner": {
     "name": "ctrlgaurav"
   },
-  "description": "Use local AI models (Ollama, Unsloth Studio) from Claude Code, Codex and OpenCode, with a GPU/RAM dashboard in Claude Code.",
+  "description": "Save Claude, Codex and OpenCode usage: local AI models (Ollama, Unsloth Studio) write the code, your agent reviews and fixes it. Plus a GPU/RAM dashboard in Claude Code.",
   "plugins": [
     {
       "name": "the-local-guy",
       "source": "./",
-      "description": "Use local AI models (Ollama, Unsloth Studio) from Claude Code, Codex and OpenCode, with a GPU/RAM dashboard in Claude Code."
+      "description": "Save Claude, Codex and OpenCode usage: local AI models (Ollama, Unsloth Studio) write the code, your agent reviews and fixes it. Plus a GPU/RAM dashboard in Claude Code."
     }
   ]
 }

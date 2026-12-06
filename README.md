@@ -1,8 +1,9 @@
 # The Local Guy
 
-Use the AI models on your own machine from **Claude Code**, **Codex** and **OpenCode**, through [Ollama](https://ollama.com) and [Unsloth Studio](https://unsloth.ai).
+Save Claude (or Codex, or OpenCode) usage: a free model on your own machine writes the code, and your agent reviews it and fixes the mistakes. Works through [Ollama](https://ollama.com) and [Unsloth Studio](https://unsloth.ai).
 
-- Hand cheap, private or offline work to a local model while your main agent stays in charge.
+- **Local model writes, your agent reviews.** The code an agent writes is the most expensive part of its usage. Here the agent writes a short spec; the local model reads the files it needs and writes the file itself; the agent gets back only a diff, reviews it, and fixes what is wrong with small edits. See [How it saves usage](#how-it-saves-usage).
+- Hand other cheap, private or offline work (summaries, drafts, classifying) to the local model too.
 - Run, fine-tune and export models with Unsloth Studio from the chat.
 - In Claude Code, a **Local AI dashboard** shows your engines, models and GPU/RAM use, lets you reload a model with your own GPU layers and context, and clears memory that engines leave behind.
 - Every local model follows four coding principles ([guidelines.md](guidelines.md)): think first, keep it simple, change only what is needed, verify the goal.
@@ -74,6 +75,22 @@ git clone https://github.com/ctrlgaurav/the-local-guy
   }
 }
 ```
+
+## How it saves usage
+
+For your agent, writing text costs far more than reading it (about 5× on Claude's pricing). So the agent should write as little as possible:
+
+| Step | Who | Cost to your agent |
+|---|---|---|
+| Spec: what to build, which files matter, which file to write | Agent | A few lines written |
+| Read the context files, write the code to the target file | Local model, via `local_ask` with `files` and `write_to` | Nothing: files are passed by path |
+| Review the diff (or the new file) | Agent | Reading only |
+| Fix mistakes | Agent, with small edits; or `local_ask` again | A few lines written |
+| Run the tests | Agent | As usual |
+
+The agent never pastes code into the prompt and never re-types the model's output. In Claude Code the `local-guy` skill makes this the default for code changes. In Codex and OpenCode the `local_ask` tool description explains it; you can also ask for it ("have the local model write it").
+
+It saves the most on boilerplate, tests and straightforward functions. On tricky logic a small model needs more fixes, and the agent writes it itself after a second failed try. A bigger coder model (e.g. `qwen3-coder:30b`, or Qwen3-Coder-30B-A3B split between GPU and RAM) means fewer fixes. Set it with `LOCAL_GUY_MODEL`.
 
 ## The guidelines
 

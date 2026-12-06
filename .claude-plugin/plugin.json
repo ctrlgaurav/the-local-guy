@@ -1,7 +1,7 @@
 {
   "name": "the-local-guy",
-  "version": "0.2.6",
-  "description": "Use local AI models (Ollama, Unsloth Studio) from Claude Code, Codex and OpenCode, with a GPU/RAM dashboard in Claude Code.",
+  "version": "0.3.0",
+  "description": "Save Claude, Codex and OpenCode usage: local AI models (Ollama, Unsloth Studio) write the code, your agent reviews and fixes it. Plus a GPU/RAM dashboard in Claude Code.",
   "author": {
     "name": "ctrlgaurav"
   },

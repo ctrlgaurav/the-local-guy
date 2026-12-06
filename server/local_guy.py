@@ -1,6 +1,8 @@
 """The Local Guy: a stdlib-only MCP server (stdio) that lets Claude use local Ollama models."""
+import difflib
 import json
 import os
+import re
 import sys
 import urllib.error
 import urllib.request
@@ -19,13 +21,22 @@ TOOLS = [
     {
         "name": "local_ask",
         "description": (
-            "Send a prompt to a local model via Ollama and return its reply. Use for cheap, private or "
-            "offline work: summarising, drafting, classifying, boilerplate, second opinions."
+            "Send a prompt to a local model via Ollama. Use it to write code instead of writing it yourself, "
+            "to save usage: pass the files it needs in `files` (it reads them, you don't paste them) and the "
+            "target file in `write_to` (it writes the file and you get back only a diff), then read the result, "
+            "review it and fix mistakes with small edits. Also good for summaries, drafts, classifying, "
+            "boilerplate and second opinions."
         ),
         "inputSchema": {
             "type": "object",
             "properties": {
-                "prompt": {"type": "string", "description": "The full prompt; the model sees nothing else."},
+                "prompt": {"type": "string", "description": "What to do. The model sees only this, the guidelines and `files`."},
+                "files": {"type": "array", "items": {"type": "string"},
+                          "description": "Paths of files to give the model as context (absolute, or relative to the working directory)."},
+                "write_to": {"type": "string", "description": (
+                    "Write the model's answer to this file: it must reply with the complete file contents. "
+                    "Returns a diff (or the line count for a new file) instead of the code. Existing contents are "
+                    "included as context automatically.")},
                 "model": {"type": "string", "description": "Ollama model name. Defaults to $LOCAL_GUY_MODEL or the first local model."},
                 "system": {"type": "string", "description": "Optional extra system prompt, added after the built-in coding guidelines."},
                 "temperature": {"type": "number"},
@@ -60,6 +71,28 @@ def local_model_names():
     return [m["name"] for m in ollama("/api/tags")["models"] if "cloud" not in m["name"]]
 
 
+def read_text(path):
+    with open(path, encoding="utf-8", errors="replace") as f:
+        return f.read()
+
+
+def unfence(text):
+    """The code inside the first ``` fence, if the model added one despite being asked not to."""
+    m = re.search(r"```[^\n]*\n(.*?)\n?```", text, re.S)
+    return (m.group(1) if m else text).rstrip("\n") + "\n"
+
+
+def write_result(target, old, new):
+    os.makedirs(os.path.dirname(target), exist_ok=True)
+    crlf = old is not None and b"\r\n" in open(target, "rb").read()
+    with open(target, "w", encoding="utf-8", newline="\r\n" if crlf else "\n") as f:
+        f.write(new)
+    if old is None:
+        return f"Wrote new file {target} ({new.count(chr(10))} lines). Read it to review."
+    diff = "".join(difflib.unified_diff(old.splitlines(True), new.splitlines(True), target, target))
+    return f"Wrote {target}. Diff:\n{diff}" if diff else f"{target} unchanged."
+
+
 def call_tool(name, args):
     if name == "local_models":
         return "\n".join(local_model_names()) or "No local models. Pull one with local_pull."
@@ -67,13 +100,28 @@ def call_tool(name, args):
         model = args.get("model") or os.environ.get("LOCAL_GUY_MODEL") or next((n for n in local_model_names() if "embed" not in n), None)
         if not model:
             raise ValueError("No local model installed. Pull one with local_pull.")
+        target = os.path.abspath(args["write_to"]) if args.get("write_to") else None
+        old = read_text(target) if target and os.path.exists(target) else None
+        files = [os.path.abspath(f) for f in args.get("files") or []]
+        context = "".join(f"\n\n--- {f} ---\n{read_text(f)}" for f in files if f != target)
+        if old is not None:
+            context += f"\n\n--- {target} (current contents) ---\n{old}"
+        if target:
+            context += f"\n\nReply with only the complete new contents of {target}: no explanation, no code fences."
         system = "\n\n".join(filter(None, [GUIDELINES, args.get("system")]))
-        messages = [{"role": "system", "content": system}]
-        messages.append({"role": "user", "content": args["prompt"]})
-        body = {"model": model, "messages": messages, "stream": False, "think": False}
-        if "temperature" in args:
-            body["options"] = {"temperature": args["temperature"]}
-        return f"[{model}]\n" + ollama("/api/chat", body)["message"]["content"].split("</think>")[-1].strip()  # some templates leak thinking even with think=False
+        prompt = args["prompt"] + context
+        body = {"model": model, "stream": False, "think": False,
+                "messages": [{"role": "system", "content": system}, {"role": "user", "content": prompt}]}
+        options = {"temperature": args["temperature"]} if "temperature" in args else {}
+        need = (len(system) + len(prompt)) // 3 + 4096  # shortcut: ~3 chars/token estimate; Ollama cuts prompts past num_ctx silently
+        if need > 4096 + 2048:
+            options["num_ctx"] = -(-need // 4096) * 4096
+        if options:
+            body["options"] = options
+        reply = ollama("/api/chat", body)["message"]["content"].split("</think>")[-1].strip()  # some templates leak thinking even with think=False
+        if not target:
+            return f"[{model}]\n" + reply
+        return f"[{model}] " + write_result(target, old, unfence(reply))
     if name == "local_pull":
         r = ollama("/api/pull", {"model": args["model"], "stream": False}, timeout=7200)
         return f"{args['model']}: {r.get('status', r)}"
@@ -88,7 +136,7 @@ def handle(msg):
         result = {
             "protocolVersion": msg.get("params", {}).get("protocolVersion", "2025-06-18"),
             "capabilities": {"tools": {}},
-            "serverInfo": {"name": "the-local-guy", "version": "0.2.0"},
+            "serverInfo": {"name": "the-local-guy", "version": "0.3.0"},
         }
     elif method == "tools/list":
         result = {"tools": TOOLS}
