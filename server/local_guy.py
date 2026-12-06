@@ -71,6 +71,33 @@ def local_model_names():
     return [m["name"] for m in ollama("/api/tags")["models"] if "cloud" not in m["name"]]
 
 
+def default_model():
+    """A coder model if there is one, else the first chat model."""
+    chat = [n for n in local_model_names() if "embed" not in n]
+    return next((n for n in chat if "coder" in n.lower()), chat[0] if chat else None)
+
+
+HINT = (
+    "The Local Guy is installed and Ollama is running. To save usage, before you write or change code "
+    "(anything longer than a few lines), follow the local-guy skill: have `local_ask` write it with "
+    "`files` and `write_to`, then review the diff and fix mistakes. Write it yourself only for tiny edits, "
+    "tricky or security-critical code, or after a second failed try."
+)
+
+
+def hint():
+    """SessionStart: print HINT when a local model can take work (not when the session itself is local)."""
+    if any(h in os.environ.get("ANTHROPIC_BASE_URL", "") for h in ("localhost", "127.0.0.1")):
+        return
+    try:
+        with urllib.request.urlopen(OLLAMA + "/api/tags", timeout=1) as r:
+            names = [m["name"] for m in json.loads(r.read())["models"]]
+    except Exception:
+        return
+    if any("cloud" not in n and "embed" not in n for n in names):
+        print(HINT)
+
+
 def read_text(path):
     with open(path, encoding="utf-8", errors="replace") as f:
         return f.read()
@@ -97,7 +124,7 @@ def call_tool(name, args):
     if name == "local_models":
         return "\n".join(local_model_names()) or "No local models. Pull one with local_pull."
     if name == "local_ask":
-        model = args.get("model") or os.environ.get("LOCAL_GUY_MODEL") or next((n for n in local_model_names() if "embed" not in n), None)
+        model = args.get("model") or os.environ.get("LOCAL_GUY_MODEL") or default_model()
         if not model:
             raise ValueError("No local model installed. Pull one with local_pull.")
         target = os.path.abspath(args["write_to"]) if args.get("write_to") else None
@@ -170,4 +197,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    hint() if sys.argv[1:] == ["--hint"] else main()
