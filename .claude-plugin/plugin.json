@@ -1,7 +1,7 @@
 {
   "name": "the-local-guy",
-  "version": "0.2.5",
-  "description": "Let Claude use local AI models through Ollama, including Unsloth GGUF models.",
+  "version": "0.2.6",
+  "description": "Use local AI models (Ollama, Unsloth Studio) from Claude Code, Codex and OpenCode, with a GPU/RAM dashboard in Claude Code.",
   "author": {
     "name": "ctrlgaurav"
   },
@@ -11,7 +11,12 @@
     "unsloth",
     "local",
     "llm",
-    "gguf"
+    "gguf",
+    "codex",
+    "opencode",
+    "mcp",
+    "dashboard"
   ],
-  "types": "./types/index.d.ts"
+  "types": "./types/index.d.ts",
+  "license": "MIT"
 }

@@ -1,12 +1,14 @@
 {
   "name": "the-local-guy",
-  "owner": { "name": "ctrlgaurav" },
-  "description": "The Local Guy: local AI models for Claude via Ollama and Unsloth.",
+  "owner": {
+    "name": "ctrlgaurav"
+  },
+  "description": "Use local AI models (Ollama, Unsloth Studio) from Claude Code, Codex and OpenCode, with a GPU/RAM dashboard in Claude Code.",
   "plugins": [
     {
       "name": "the-local-guy",
       "source": "./",
-      "description": "Let Claude use local AI models through Ollama, including Unsloth GGUF models."
+      "description": "Use local AI models (Ollama, Unsloth Studio) from Claude Code, Codex and OpenCode, with a GPU/RAM dashboard in Claude Code."
     }
   ]
 }
