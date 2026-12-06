@@ -56,12 +56,11 @@ tool_timeout_sec = 600
 
 ## Install in OpenCode
 
+Clone the repo, then add the servers to `~/.config/opencode/opencode.json` (or a project's `opencode.json`), using the full path to your clone. This is the OpenCode 1.x layout; OpenCode 2 nests servers under `mcp.servers`, or run `opencode mcp add`.
+
 ```
 git clone https://github.com/ctrlgaurav/the-local-guy
-opencode mcp add local-guy -- python /path/to/the-local-guy/server/local_guy.py
 ```
-
-Or by hand in `opencode.json` (v1 layout; OpenCode v2 nests servers under `mcp.servers`):
 
 ```json
 {
