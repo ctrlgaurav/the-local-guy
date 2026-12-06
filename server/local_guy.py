@@ -79,7 +79,7 @@ def default_model():
 
 HINT = (
     "The Local Guy is installed and Ollama is running. To save usage, before you write or change code "
-    "(anything longer than a few lines), follow the local-guy skill: have `local_ask` write it with "
+    "(anything longer than a few lines, tests included), follow the local-guy skill: have `local_ask` write it with "
     "`files` and `write_to`, then review the diff and fix mistakes. Write it yourself only for tiny edits, "
     "tricky or security-critical code, or after a second failed try."
 )

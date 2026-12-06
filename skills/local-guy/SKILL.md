@@ -8,7 +8,7 @@ The point: the code you write costs the most usage. A local model writes it for 
 
 ## Writing code (the default)
 
-1. **Spec, not code.** Call `local_ask` with:
+1. **Spec, not code** (for tests too: delegate the test file as well). Call `local_ask` with:
    - `prompt`: what to build or change, in a few lines: function names, signatures, behaviour, edge cases, the style to match. Don't write the code in the prompt.
    - `files`: paths of the files it needs to see (related code, types, an example to copy). Pass paths: never paste file contents, that costs what you are saving.
    - `write_to`: the one file to create or change. It writes the whole file and you get back a diff (or a line count for a new file), not the code.
